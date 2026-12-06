@@ -1,0 +1,200 @@
+.awareness-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 6%;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+.awareness-brand {
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 800;
+}
+.awareness-nav, .awareness-tools {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.awareness-nav a {
+    color: var(--muted);
+    font-weight: 600;
+}
+.awareness-tools select, .awareness-tools button {
+    min-height: 44px;
+    padding: 9px 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+}
+.awareness-tools .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+.awareness-tools button { cursor: pointer; }
+.awareness-tools button:focus-visible, .awareness-tools select:focus-visible,
+.awareness-nav a:focus-visible, .awareness-article a:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+}
+.awareness-main {
+    width: min(940px, 92%);
+    margin: 38px auto 60px;
+}
+.awareness-intro {
+    margin-bottom: 22px;
+    padding: clamp(24px, 5vw, 42px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: linear-gradient(140deg, var(--surface), var(--surface-hover));
+}
+.awareness-kicker {
+    color: var(--blue);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+.awareness-intro h1 {
+    margin: 12px 0;
+    color: var(--text);
+    font-size: clamp(30px, 5vw, 46px);
+    line-height: 1.15;
+}
+.awareness-intro p {
+    max-width: 720px;
+    color: var(--muted);
+    font-size: 19px;
+    line-height: 1.7;
+}
+.speaker-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+}
+.speaker-panel strong { margin-right: 5px; color: var(--text); }
+.speaker-controls { display: flex; flex-wrap: wrap; gap: 10px; }
+.speaker-controls button {
+    min-width: 100px;
+    min-height: 48px;
+    padding: 11px 17px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.speaker-controls button.secondary {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+}
+.speaker-controls button:disabled { opacity: .5; cursor: not-allowed; }
+.speaker-panel label { color: var(--text); font-weight: 700; }
+.speaker-panel select {
+    min-height: 46px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+}
+.speaker-status {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+}
+.awareness-article {
+    display: grid;
+    gap: 15px;
+}
+.awareness-section {
+    padding: clamp(20px, 4vw, 30px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+}
+.awareness-section h2 {
+    margin-bottom: 12px;
+    color: var(--text);
+    font-size: clamp(21px, 3vw, 26px);
+}
+.awareness-section p, .awareness-section li {
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.8;
+}
+.awareness-section ul { padding-left: 25px; }
+.awareness-section li + li { margin-top: 8px; }
+.awareness-section strong { color: var(--text); }
+.awareness-section.emergency {
+    border-left: 6px solid #ef4444;
+}
+.awareness-section.emergency a {
+    color: var(--blue);
+    font-weight: 800;
+    text-decoration: underline;
+}
+.awareness-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+.awareness-cta a {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    padding: 12px 18px;
+    border-radius: 11px;
+    background: var(--blue);
+    color: #fff;
+    font-weight: 800;
+}
+.awareness-cta a.secondary {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+}
+body.light-theme .awareness-intro {
+    background: linear-gradient(140deg, #fff, #eef4ff);
+}
+body.light-theme .speaker-controls button.secondary,
+body.light-theme .speaker-panel select,
+body.light-theme .awareness-tools select,
+body.light-theme .awareness-tools button {
+    background: #fff;
+}
+@media (max-width: 720px) {
+    .awareness-topbar { flex-wrap: wrap; padding: 14px 5%; }
+    .awareness-nav { order: 3; width: 100%; }
+    .awareness-tools { margin-left: auto; }
+    .awareness-main { margin: 24px auto 40px; }
+    .awareness-intro p, .awareness-section p, .awareness-section li { font-size: 17px; }
+}
+@media (max-width: 460px) {
+    .awareness-tools { gap: 7px; }
+    .awareness-tools select, .awareness-tools button { padding: 8px; }
+    .speaker-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+    .speaker-controls button { min-width: 0; }
+}

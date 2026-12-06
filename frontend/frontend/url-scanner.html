@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Scanner | CyberSafe</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/language.css">
+    <link rel="stylesheet" href="css/url-scanner.css">
+
+    <script src="js/api-config.js"></script>
+    <script src="js/i18n.js" defer></script>
+    <script src="js/awareness-page.js?v=4" defer></script>
+    <script src="js/url-scanner-page.js" defer></script>
+</head>
+
+<body class="url-scanner-page">
+
+    <header class="url-header">
+        <a href="index.html" class="url-logo">CyberSafe</a>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="index.html#awareness">Awareness</a>
+        </nav>
+        <div class="language-control">
+            <label class="sr-only" for="languageSelect">Select language</label>
+            <select id="languageSelect" aria-label="Select language">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी</option>
+                <option value="kn">ಕನ್ನಡ</option>
+            </select>
+        </div>
+    </header>
+
+    <main class="url-main">
+
+        <section class="url-intro">
+            <span class="url-tag">CYBERSAFE PROTECTION</span>
+            <h1>Website URL Scanner</h1>
+            <p>
+                Check suspicious website links before opening them.
+                Identify warning signs and understand the risks.
+            </p>
+        </section>
+
+        <section class="url-scan-card">
+
+            <div class="url-card-heading">
+                <span class="url-icon">🔗</span>
+                <div>
+                    <h2>Scan a website link</h2>
+                    <p>Enter the complete website URL below.</p>
+                </div>
+            </div>
+
+            <form id="urlPageForm">
+                <label for="urlPageInput">Website URL</label>
+
+                <input
+                    type="url"
+                    id="urlPageInput"
+                    placeholder="https://example.com"
+                    required
+                    autocomplete="url"
+                >
+
+                <button type="submit" id="urlPageScanButton">
+                    Scan URL
+                </button>
+            </form>
+
+            <div id="urlScanProgress" class="url-scan-progress" hidden aria-live="polite">
+                <h3>Checking the link...</h3>
+                <p id="urlProgressAddress"></p>
+                <ol>
+                    <li data-step="queued">Queued for scanning</li>
+                    <li data-step="domain">Checking domain information</li>
+                    <li data-step="https">Checking connection security</li>
+                    <li data-step="redirect">Checking available redirects</li>
+                    <li data-step="indicators">Analysing suspicious indicators</li>
+                    <li data-step="report">Preparing the security report</li>
+                </ol>
+            </div>
+
+            <p class="url-privacy-note">
+                <strong>Safety:</strong> Do not enter passwords,
+                OTPs or personal information.
+            </p>
+
+            <div id="urlPageStatus" role="status" aria-live="polite"></div>
+
+        </section>
+
+        <section id="urlPageReport" class="url-report" hidden>
+
+            <div class="url-report-heading">
+                <div>
+                    <span class="url-tag">SCAN REPORT</span>
+                    <h2>Analysis Result</h2>
+                </div>
+
+                <button type="button" id="urlPageSpeakButton">
+                    🔊 Read Report
+                </button>
+            </div>
+
+            <div id="urlPageRiskCard" class="url-risk-card">
+                <span id="urlPageRiskIcon">🛡️</span>
+                <div>
+                    <h3 id="urlPageRiskTitle">Risk level</h3>
+                    <p id="urlPageRiskSummary"></p>
+                </div>
+            </div>
+
+            <div class="url-report-section">
+                <h3>Website analysed</h3>
+                <p id="urlPageScannedAddress"></p>
+            </div>
+
+            <div class="url-report-section">
+                <h3>Findings</h3>
+                <ul id="urlPageFindings"></ul>
+            </div>
+
+            <div class="url-report-section">
+                <h3>Safety recommendations</h3>
+                <ul id="urlPageAdvice"></ul>
+            </div>
+
+            <p class="url-disclaimer">
+                This is an automated preliminary security assessment.
+                A low-risk result does not guarantee that a website is safe.
+            </p>
+
+            <button type="button" id="urlPageResetButton">
+                Scan Another URL
+            </button>
+
+        </section>
+
+        <a href="index.html" class="url-back-link">
+            ← Back to CyberSafe Home
+        </a>
+
+    </main>
+
+</body>
+</html>
+

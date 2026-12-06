@@ -1,0 +1,46 @@
+
+.language-control {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: transparent;
+}
+
+.language-control select {
+    background: transparent;
+    color: var(--text);
+    border: none;
+    outline: none;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.language-control select option {
+    background: white;
+    color: black;
+}
+
+.language-control .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 760px) {
+    .language-control {
+        padding: 6px;
+    }
+
+    .language-control select {
+        max-width: 90px;
+    }
+}

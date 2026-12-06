@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>APK Inspection | CyberSafe</title>
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/scanner-pages.css"><link rel="stylesheet" href="css/language.css">
+  <script src="js/api-config.js"></script><script src="js/i18n.js" defer></script><script src="js/apk-scanner-page.js" defer></script>
+</head>
+<body class="scanner-page">
+  <header class="scanner-header"><a href="index.html">CyberSafe</a><nav><a href="index.html">Home</a><a href="index.html#protection">Protection</a></nav><div class="language-control"><label class="sr-only" for="languageSelect">Select language</label><select id="languageSelect" aria-label="Select language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="kn">ಕನ್ನಡ</option></select></div></header>
+  <main class="scanner-main">
+    <section class="scanner-intro"><span>CYBERSAFE APK INSPECTION</span><h1>Check an Android app</h1><p>Review package details and requested permissions for concerning indicators.</p></section>
+    <section class="scanner-card">
+      <form id="apkForm">
+        <label for="apkFile">Choose an APK file</label>
+        <input id="apkFile" type="file" accept=".apk,application/vnd.android.package-archive" required>
+        <p id="apkFileName">No file selected</p>
+        <button id="apkScanButton" type="submit">Scan APK</button>
+      </form>
+      <div id="apkProgress" class="scanner-progress" hidden aria-live="polite"><strong>Checking the APK...</strong><p id="apkProgressText">Uploading and inspecting the package.</p></div>
+      <p class="privacy-note">APK files are inspected temporarily and are not stored in the database.</p>
+    </section>
+  </main>
+</body>
+</html>

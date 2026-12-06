@@ -1,0 +1,27 @@
+CyberSafe - Unified Analyser Update
+
+Included:
+- Added one Unified Cyber Threat Analyser interface.
+- Paste a URL or suspicious message, or upload one PDF/APK file.
+- Routes URLs to the existing URL pattern checks.
+- Routes PDFs to the existing PDF.js text/link inspection.
+- Routes APKs to the existing JSZip package-structure inspection.
+- Adds basic message scam-pattern checks.
+- Shows one beginner-friendly report with findings, recommendations and scope limitations.
+- Keeps the existing floating AI assistant, dashboard, 3D Earth and awareness sections.
+- Removes separate scanner sections from the visible page and updates protection cards to point to the unified analyser.
+- Keeps Beginner/Advanced mode selection removed; simple-language presentation is the only experience.
+
+Important limitations:
+- This is a preliminary browser-based analyser, not a full antivirus or malware sandbox.
+- URL checks use local patterns only; no live threat-intelligence lookup or website execution is performed.
+- Message checks use simple keyword patterns and can produce false positives/negatives.
+- PDF checks inspect extracted text and links; they do not execute or fully analyse embedded active content.
+- APK checks inspect ZIP contents and readable files; binary Android manifest decoding and runtime analysis are not implemented.
+- AI chat backend remains dependent on the Flask API at /api/chat. Backend was not included in the supplied ZIP.
+
+Run:
+- Keep the existing Docker Compose setup.
+- From the project root run: docker compose up --build
+- Open http://localhost:8080
+- If the compose file uses a bind mount, frontend edits should appear after browser refresh.

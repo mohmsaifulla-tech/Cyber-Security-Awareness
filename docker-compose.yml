@@ -1,0 +1,69 @@
+
+services:
+  cybersafe-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    env_file:
+      - ./backend/.env
+
+    container_name: cybersafe-backend
+
+    volumes:
+      - ./backend:/app
+      - cybersafe-uploads:/app/uploads
+      - cybersafe-database:/app/database
+
+    expose:
+      - "5000"
+
+    ports:
+      - "127.0.0.1:5000:5000"
+
+    restart: unless-stopped
+
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  mongodb:
+    image: mongo:7
+    container_name: cybersafe-mongodb
+    env_file:
+      - ./backend/.env
+    volumes:
+      - cybersafe-mongodb-auth:/data/db
+    ports:
+      - "127.0.0.1:27017:27017"
+    expose:
+      - "27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  cybersafe-frontend:
+    build:
+      context: ./frontend/frontend
+      dockerfile: Dockerfile
+
+    container_name: cybersafe-frontend
+
+    ports:
+      - "8080:80"
+
+    volumes:
+      - ./frontend/frontend:/usr/share/nginx/html:ro
+
+    depends_on:
+      - cybersafe-backend
+
+    restart: unless-stopped
+
+volumes:
+  cybersafe-uploads:
+  cybersafe-database:
+  cybersafe-mongodb-auth:

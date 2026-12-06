@@ -1,0 +1,22 @@
+{
+  "model_name": "url_random_forest",
+  "scan_type": "URL",
+  "version": "1.0.0",
+  "accuracy": 0.851638,
+  "precision": 0.905188,
+  "recall": 0.728959,
+  "f1_score": 0.807571,
+  "confusion_matrix": [
+    [
+      25435,
+      1535
+    ],
+    [
+      5449,
+      14655
+    ]
+  ],
+  "train_samples": 188296,
+  "test_samples": 47074,
+  "trained_at": "2026-12-05T12:53:39.926997+00:00"
+}

@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CyberSafe - Understand cyber threats and protect yourself online.">
+    <title>CyberSafe | Digital Protection</title>
+
+    <link rel="stylesheet" href="css/style.css?v=cybersafe-20261129">
+    <link rel="stylesheet" href="css/language.css">
+
+    <script src="vendor/chart.umd.min.js"></script>
+    <script src="vendor/pdf.min.js"></script>
+    <script src="vendor/jszip.min.js"></script>
+    <script src="js/api-config.js"></script>
+    <script src="js/i18n.js" defer></script>
+    <script src="js/awareness-page.js?v=4" defer></script>
+    <script src="js/script.js?v=2" defer></script>
+    <script src="js/unified-analyser.js" defer></script>
+    <script type="module" src="js/globe.js"></script>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="#" class="logo">
+        <span class="logo-icon">✦</span>
+        Cyber<span>Safe</span>
+    </a>
+
+    <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#protection">Protection</a>
+        <a href="#awareness">Awareness</a>
+        <a href="#about">About</a>
+    </nav>
+
+    <div class="nav-actions">
+
+<div class="language-control">
+    <span>🌐</span>
+    <select id="languageSelect" aria-label="Select language">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="kn">ಕನ್ನಡ</option>
+    </select>
+</div>
+
+        <button id="themeToggle" class="theme-btn" aria-label="Toggle theme">☀</button>
+        <a href="url-scanner.html" class="nav-button">Get Protected ↗</a>
+    </div>
+</header>
+
+<main>
+
+    <!-- HERO -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="eyebrow">
+                <span class="status-dot"></span>
+                YOUR DIGITAL SAFETY MATTERS
+            </div>
+
+            <h1>Stay Ahead of<br><span>Cyber Threats.</span></h1>
+
+            <p>
+                Understand online dangers, detect suspicious activity,
+                and make safer decisions with CyberSafe.
+            </p>
+
+            <div class="hero-actions">
+                <a href="#protection" class="primary-btn">Explore Protection →</a>
+                <a href="#awareness" class="secondary-btn">Learn About Scams</a>
+            </div>
+
+            <div class="hero-note">
+                <span>●</span> Awareness is your first line of defence.
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="globe-scene">
+                <div id="cybersafeGlobe" class="cybersafe-globe"
+                     aria-label="Animated 3D Earth"></div>
+
+                <div class="globe-info">
+                    <span class="live-indicator"></span>
+                    <div>
+                        <strong>Global Cyber Threat Network</strong>
+                        <small>Interactive 3D threat visualization</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="floating-card card-top">
+                <span class="card-icon">⌁</span>
+                <div>
+                    <strong>Digital Protection</strong>
+                    <small>Stay informed. Stay safe.</small>
+                </div>
+            </div>
+
+            <div class="floating-card card-bottom">
+                <span class="secure-dot"></span>
+                <div>
+                    <strong>CyberSafe</strong>
+                    <small>Security awareness platform</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- UNIFIED ANALYSER -->
+    <section class="unified-analyser section" id="unified-analyser">
+
+        <div class="unified-heading">
+            <span class="eyebrow">ONE PLACE FOR YOUR DIGITAL SAFETY</span>
+            <h2>Unified Cyber Threat Analyser</h2>
+            <p>
+                Paste a suspicious URL or upload a PDF or Android application file.
+                CyberSafe will choose the appropriate security checks.
+            </p>
+        </div>
+
+        <div class="unified-card">
+            <div class="scanner-tabs" role="tablist" aria-label="Scanner type">
+                <button class="scanner-tab active" type="button" role="tab" aria-selected="true" data-tab="url">URL</button>
+                <button class="scanner-tab" type="button" role="tab" aria-selected="false" data-tab="pdf">PDF</button>
+                <button class="scanner-tab" type="button" role="tab" aria-selected="false" data-tab="apk">APK</button>
+            </div>
+
+            <div class="scanner-panel active" id="scannerUrlPanel" role="tabpanel">
+                <label for="unifiedText"><strong>Paste the URL here</strong></label>
+                <textarea id="unifiedText" rows="4" placeholder="https://example.com"></textarea>
+                <button id="unifiedScanButton" class="unified-scan-button" type="button">Scan URL</button>
+            </div>
+
+            <div class="scanner-panel" id="scannerPdfPanel" role="tabpanel" hidden>
+                <label class="unified-file-label" for="unifiedPdfFile">＋ Choose PDF file</label>
+                <input id="unifiedPdfFile" type="file" accept=".pdf,application/pdf">
+                <span id="unifiedPdfFileName">No file selected</span>
+                <button id="scanPdfButton" class="unified-scan-button" type="button">Scan PDF</button>
+            </div>
+
+            <div class="scanner-panel" id="scannerApkPanel" role="tabpanel" hidden>
+                <label class="unified-file-label" for="unifiedApkFile">＋ Choose APK file</label>
+                <input id="unifiedApkFile" type="file" accept=".apk,application/vnd.android.package-archive">
+                <span id="unifiedApkFileName">No file selected</span>
+                <button id="scanApkButton" class="unified-scan-button" type="button">Scan APK</button>
+            </div>
+
+            <p class="unified-note">
+                Preliminary checks only. A clean result does not guarantee that content is safe.
+            </p>
+            <section id="scanHistoryPanel" class="scan-history-panel" aria-label="Previous scans">
+                <div class="scan-history-heading">
+                    <h3>Previous scans</h3>
+                    <button id="loadScanHistory" type="button">View history</button>
+                </div>
+                <p id="scanHistoryStatus" class="unified-note">Temporary anonymous history is available when MongoDB is configured.</p>
+                <ul id="scanHistoryList"></ul>
+            </section>
+
+            <div id="unifiedProgress" class="unified-progress-panel" hidden>
+                <div class="scan-progress-heading">
+                    <span class="unified-spinner" aria-hidden="true"></span>
+                    <div>
+                        <h3 id="unifiedProgressTitle">Checking the link...</h3>
+                        <p id="scanProgressMessage">Preparing your scan...</p>
+                    </div>
+                </div>
+                <div class="scan-progress-track" role="progressbar" aria-label="Scan progress" aria-valuemin="0" aria-valuemax="100">
+                    <div id="scanProgressBar"></div>
+                </div>
+                <div id="urlScanSteps" class="scan-progress-steps">
+                    <div class="scan-step" id="urlStepDomain"><span class="scan-step-icon">1</span><span>Checking domain information</span></div>
+                    <div class="scan-step" id="urlStepHttps"><span class="scan-step-icon">2</span><span>Checking connection security</span></div>
+                    <div class="scan-step" id="urlStepRedirect"><span class="scan-step-icon">3</span><span>Checking available redirects</span></div>
+                    <div class="scan-step" id="urlStepIndicators"><span class="scan-step-icon">4</span><span>Analysing suspicious indicators</span></div>
+                    <div class="scan-step" id="urlStepReport"><span class="scan-step-icon">5</span><span>Preparing the security report</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ACCESSIBILITY -->
+    <section class="accessibility-strip" aria-label="Text size controls">
+        <span>Text size:</span>
+        <button id="decreaseText" aria-label="Decrease text size">A−</button>
+        <button id="increaseText" aria-label="Increase text size">A+</button>
+        <span id="textSizeLabel">Normal</span>
+    </section>
+
+    <!-- CYBERCRIME DASHBOARD -->
+    <section class="dashboard-section" id="dashboard">
+
+        <div class="dashboard-heading">
+            <span class="eyebrow">CYBERSECURITY INTELLIGENCE</span>
+            <h2>Cybercrime Dashboard</h2>
+            <p>Explore common cyber threats through an interactive visual overview.</p>
+
+        </div>
+
+<div class="chart-card government-stats-card">
+    <div class="chart-heading">
+        <div>
+            <span class="chart-kicker">OFFICIAL INDIA STATISTICS</span>
+            <h3>Financial Cyber Fraud (2021–2025)</h3>
+            <p>Government-reported complaints and financial losses</p>
+        </div>
+        <span class="chart-symbol">₹</span>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="governmentFraudChart"></canvas>
+    </div>
+
+    <p id="governmentStatsSource">
+        Source: Ministry of Home Affairs · Published 11 February 2026
+    </p>
+
+    <p id="governmentStatsStatus">Loading government statistics...</p>
+</div>
+
+
+        <div class="dashboard-disclaimer">
+            <span class="disclaimer-icon">ⓘ</span>
+            <p>
+                <strong>Data transparency:</strong>
+                The retained chart reports published Financial Cyber Fraud data
+                for 2021–2025. It does not provide live case counts or threat intelligence.
+            </p>
+        </div>
+    </section>
+
+    <!-- HIDDEN LEGACY SCANNER ELEMENTS FOR EXISTING SCRIPT COMPATIBILITY -->
+    <section class="url-scanner-section" id="url-scanner" hidden>
+        <div class="scanner-heading">
+            <span class="eyebrow">LINK SECURITY ANALYSIS</span>
+            <h2>Suspicious URL Scanner</h2>
+            <p>Check a suspicious link before opening it.</p>
+        </div>
+
+        <div class="scanner-box">
+            <div class="scanner-icon">⌁</div>
+            <h3>Is this link safe?</h3>
+            <p>Paste the URL below to inspect potential warning signs.</p>
+
+            <form id="urlScanForm">
+                <label for="urlInput">Enter or paste a website URL</label>
+                <div class="url-input-group">
+                    <input type="text" id="urlInput" placeholder="https://example.com"
+                           autocomplete="off" required>
+                    <button type="submit" id="scanButton">Scan URL →</button>
+                </div>
+            </form>
+
+            <div class="scanner-tip">
+                <span>ⓘ</span>
+                Don't open suspicious links just to test them.
+            </div>
+
+            <div id="urlResult" class="url-result" aria-live="polite" hidden>
+                <div class="result-header">
+                    <span id="resultIcon"></span>
+                    <div>
+                        <h3 id="resultTitle"></h3>
+                        <p id="resultDescription"></p>
+                    </div>
+                </div>
+                <div class="result-details">
+                    <h4>Analysis findings</h4>
+                    <ul id="resultFindings"></ul>
+                </div>
+                <div class="result-advice">
+                    <h4>Safety recommendations</h4>
+                    <p id="resultAdvice"></p>
+                </div>
+                <p class="result-disclaimer">
+                    This is a preliminary browser-based check, not a malware
+                    scan or a guarantee that the website is safe.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="pdf-scanner-section" id="pdf-scanner" hidden>
+        <div class="pdf-heading">
+            <span class="eyebrow">DOCUMENT SECURITY ANALYSIS</span>
+            <h2>PDF Security Scanner</h2>
+            <p>Inspect suspicious PDF documents before trusting their contents.</p>
+        </div>
+
+        <div class="pdf-upload-box">
+            <div class="pdf-icon">▤</div>
+            <h3>Upload Your PDF</h3>
+            <p>Select a PDF document to inspect its text and embedded links.</p>
+
+            <label for="pdfInput" class="pdf-upload-label">
+                <span>＋</span> Choose PDF File
+            </label>
+
+            <input type="file" id="pdfInput" accept=".pdf,application/pdf" hidden>
+            <p id="pdfFileName" class="pdf-file-name">No file selected</p>
+
+            <button id="pdfScanButton" class="pdf-scan-button" disabled>
+                Analyse PDF →
+            </button>
+
+            <div id="pdfResult" class="pdf-result" hidden>
+                <div class="pdf-result-header">
+                    <span id="pdfResultIcon"></span>
+                    <div>
+                        <h3 id="pdfResultTitle"></h3>
+                        <p id="pdfResultDescription"></p>
+                    </div>
+                </div>
+
+                <div class="pdf-details">
+                    <h4>Document Information</h4>
+                    <p id="pdfInformation"></p>
+                </div>
+
+                <div class="pdf-details">
+                    <h4>Analysis Findings</h4>
+                    <ul id="pdfFindings"></ul>
+                </div>
+
+                <div class="pdf-details">
+                    <h4>Extracted Links</h4>
+                    <ul id="pdfLinks"></ul>
+                </div>
+
+                <div class="pdf-advice">
+                    <h4>Safety Recommendations</h4>
+                    <p id="pdfAdvice"></p>
+                </div>
+
+                <p class="pdf-disclaimer">
+                    Preliminary document inspection only. This tool does not
+                    execute or fully analyse embedded scripts, attachments,
+                    exploits or other malicious PDF behaviour.
+                </p>
+            </div>
+
+            <p class="pdf-tip">
+                Your selected PDF is inspected locally in this browser.
+                Do not upload confidential documents to untrusted websites.
+            </p>
+        </div>
+    </section>
+
+    <section class="apk-scanner-section" id="apk-scanner" hidden>
+        <div class="apk-heading">
+            <span class="eyebrow">ANDROID APPLICATION SECURITY</span>
+            <h2>APK Security Scanner</h2>
+            <p>Inspect suspicious Android applications before installing them.</p>
+        </div>
+
+        <div class="apk-upload-box">
+            <div class="apk-icon">▣</div>
+            <h3>Analyse an Android Application</h3>
+            <p>
+                Upload an APK to inspect its package structure
+                and identify preliminary warning indicators.
+            </p>
+
+            <label for="apkInput" class="apk-upload-label">
+                <span>＋</span> Choose APK File
+            </label>
+
+            <input type="file" id="apkInput"
+                   accept=".apk,application/vnd.android.package-archive" hidden>
+
+            <p id="apkFileName" class="apk-file-name">No APK selected</p>
+
+            <button id="apkScanButton" class="apk-scan-button" disabled>
+                Analyse APK →
+            </button>
+
+            <div id="apkResult" class="apk-result" hidden>
+                <div class="apk-result-header">
+                    <span id="apkResultIcon"></span>
+                    <div>
+                        <h3 id="apkResultTitle"></h3>
+                        <p id="apkResultDescription"></p>
+                    </div>
+                </div>
+
+                <div class="apk-details">
+                    <h4>Package Information</h4>
+                    <ul id="apkInformation"></ul>
+                </div>
+
+                <div class="apk-details">
+                    <h4>Package Inspection Findings</h4>
+                    <ul id="apkFindings"></ul>
+                </div>
+
+                <div class="apk-details">
+                    <h4>Extracted URLs</h4>
+                    <ul id="apkLinks"></ul>
+                </div>
+
+                <div class="apk-advice">
+                    <h4>Safety Recommendations</h4>
+                    <p id="apkAdvice"></p>
+                </div>
+
+                <p class="apk-disclaimer">
+                    Preliminary static package inspection only.
+                    This browser prototype does not decode binary Android
+                    manifests or perform complete malware detection.
+                </p>
+            </div>
+
+            <p class="apk-tip">
+                Never install an unknown APK just because it looks like
+                an official banking or customer-support application.
+            </p>
+        </div>
+    </section>
+
+    <!-- FLOATING CYBERSAFE AI CHATBOT -->
+    <div class="cybersafe-chat-widget" id="cybersafeChatWidget">
+
+        <button class="chat-launcher" id="chatLauncher"
+                type="button" aria-label="Open CyberSafe AI Assistant"
+                aria-expanded="false">
+            <span class="chat-launcher-icon">✦</span>
+            <span class="chat-launcher-label">Ask CyberSafe</span>
+        </button>
+
+        <section class="chat-container chat-panel" id="ai-assistant"
+                 aria-label="CyberSafe AI Assistant" hidden>
+
+            <div class="chat-header">
+                <div class="chat-avatar">✦</div>
+
+                <div class="chat-user-info">
+                    <h3>CyberSafe AI Assistant</h3>
+                    <span><span class="chat-status"></span> Cybersecurity help</span>
+                </div>
+
+                <button id="clearChat" class="clear-chat-btn"
+                        type="button" title="Clear conversation"
+                        aria-label="Clear conversation">↻</button>
+
+                <button id="chatStopSpeaking" class="clear-chat-btn"
+                        type="button" title="Stop speaking"
+                        aria-label="Stop speaking">■</button>
+
+                <button id="toggleChatSize" class="clear-chat-btn"
+                        type="button" title="Maximize or minimize chat"
+                        aria-label="Maximize chat">&#x26F6;</button>
+
+                <button id="closeChat" class="chat-close-btn"
+                        type="button" aria-label="Close chatbot">×</button>
+            </div>
+
+            <div class="chat-messages" id="chatMessages" aria-live="polite">
+                <div class="chat-message assistant-message">
+                    <div class="message-avatar">✦</div>
+                    <div class="message-content">
+                        <strong>CyberSafe Assistant</strong>
+                        <p>
+                            Hello! I'm your cybersecurity assistant. Ask me about
+                            phishing, suspicious URLs, malicious APKs, PDF risks,
+                            digital arrest scams and online safety.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="suggested-questions">
+                <p>Suggested questions</p>
+
+                <button class="suggestion-btn" type="button">
+                    What is a phishing attack?
+                </button>
+
+                <button class="suggestion-btn" type="button">
+                    What is a digital arrest scam?
+                </button>
+
+                <button class="suggestion-btn" type="button">
+                    How can I identify a fake APK?
+                </button>
+            </div>
+
+            <form class="chat-input-area" id="chatForm">
+                <textarea id="chatInput" rows="1"
+                    placeholder="Ask a cybersecurity question..."
+                    aria-label="Type your question" required></textarea>
+
+                <button id="chatMicrophone" type="button"
+                        title="Speak your question"
+                        aria-label="Speak your question">🎙</button>
+                <button id="sendMessage" type="submit">Send ➤</button>
+            </form>
+
+            <p class="chat-voice-status" id="chatVoiceStatus" role="status" aria-live="polite"></p>
+            <p class="chat-disclaimer">
+                Educational guidance only. Never share passwords, OTPs or
+                sensitive personal information.
+            </p>
+        </section>
+    </div>
+
+    <!-- PROTECTION FEATURES -->
+    <section class="protection section" id="protection">
+        <div class="section-heading">
+            <span class="eyebrow">YOUR SECURITY TOOLS</span>
+            <h2>Explore Your Protection</h2>
+            <p>
+                Choose a security tool to understand and investigate
+                potential threats.
+            </p>
+        </div>
+
+        <div class="feature-grid">
+            <article class="feature-card">
+                <div class="feature-icon">↗</div>
+                <h3>URL Safety</h3>
+                <p>Learn to spot phishing links sent through messages and social apps.</p>
+                <a href="url-safety.html" class="feature-link">View Information</a>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">▤</div>
+                <h3>PDF Safety</h3>
+                <p>Understand the risks hidden in documents, links and QR codes.</p>
+                <a href="pdf-safety.html" class="feature-link">View Information</a>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">▣</div>
+                <h3>APK Safety</h3>
+                <p>Learn how fake Android apps can misuse phone permissions.</p>
+                <a href="apk-safety.html" class="feature-link">View Information</a>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">◎</div>
+                <h3>Digital Arrest Awareness</h3>
+                <p>Recognise fake police calls, intimidation tactics, and financial fraud.</p>
+                <a href="digital-arrest-awareness.html" class="feature-link">View Information</a>
+            </article>
+        </div>
+    </section>
+
+    <!-- AWARENESS -->
+    <section class="awareness section" id="awareness">
+        <span class="eyebrow">STAY INFORMED</span>
+        <h2>Think Before You Click.</h2>
+        <p>
+            A suspicious link, unexpected APK, or threatening phone call
+            could be an attempt to steal your information or money.
+        </p>
+    </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer id="about">
+    <a href="#" class="logo">✦ Cyber<span>Safe</span></a>
+    <p>Building awareness. Encouraging safer digital habits.</p>
+    <small>© 2026 CyberSafe. Educational cybersecurity platform.</small>
+</footer>
+
+</body>
+</html>

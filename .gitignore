@@ -1,0 +1,26 @@
+﻿# Secrets & environment
+.env
+backend/.env
+*.env
+
+# Python virtual environments & caches
+venv/
+.venv/
+backend/venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Large datasets, trained binary models & DB backups (reproducible via train_*_model.py)
+backend/ml/datasets/
+backend/ml/models/*.joblib
+*.tar.gz
+*.zip
+
+# Uploads, backups & temporary inspection files
+backend/uploads/
+uploads/
+*.bak
+inspection_*.txt
+*_inspect.txt
+test_high_risk_demo.*

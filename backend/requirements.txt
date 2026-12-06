@@ -1,0 +1,12 @@
+﻿Flask
+Flask-Cors
+python-dotenv
+requests
+PyMuPDF
+androguard
+google-genai
+playwright
+pymongo
+scikit-learn
+numpy
+joblib
