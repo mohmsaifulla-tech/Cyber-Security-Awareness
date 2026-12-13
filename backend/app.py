@@ -1,10 +1,11 @@
-
 import os
+import re
 import tempfile
 import uuid
 
 from flask import Flask, jsonify, request, g
 from flask_cors import CORS
+from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from google import genai
 
@@ -31,6 +32,9 @@ CORS(app, supports_credentials=True)
 
 database = Database()
 
+AUTH_COOKIE_NAME = "cybersafe_auth"
+EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
 
 def get_anonymous_session_id():
     if hasattr(g, "cybersafe_session"):
@@ -38,6 +42,42 @@ def get_anonymous_session_id():
     session_id = request.cookies.get("cybersafe_session") or str(uuid.uuid4())
     g.cybersafe_session = session_id[:128]
     return g.cybersafe_session
+
+
+def get_current_user():
+    if hasattr(g, "current_user"):
+        return g.current_user
+    token = request.cookies.get(AUTH_COOKIE_NAME)
+    user = database.get_user_by_auth_token(token) if token else None
+    g.current_user = user
+    return user
+
+
+def get_current_user_id():
+    user = get_current_user()
+    return user["user_id"] if user else None
+
+
+def _set_auth_cookie(response, token):
+    response.set_cookie(
+        AUTH_COOKIE_NAME,
+        token,
+        httponly=True,
+        samesite="Lax",
+        secure=request.is_secure,
+        max_age=60 * 60 * 24 * 30,
+        path="/",
+    )
+    return response
+
+
+def _clear_auth_cookie(response):
+    response.delete_cookie(
+        AUTH_COOKIE_NAME,
+        samesite="Lax",
+        path="/",
+    )
+    return response
 
 
 @app.after_request
@@ -69,7 +109,7 @@ gemini_client = (
 
 
 # =====================================
-# HOME ROUTE
+# HOME & HEALTH ROUTES
 # =====================================
 
 @app.route("/", methods=["GET"])
@@ -81,10 +121,6 @@ def home():
     })
 
 
-# =====================================
-# HEALTH CHECK
-# =====================================
-
 @app.route("/api/health", methods=["GET"])
 def health_check():
     return jsonify({
@@ -93,6 +129,138 @@ def health_check():
         "status": "healthy",
         "message": "Backend is working properly."
     })
+
+
+# =====================================
+# USER AUTHENTICATION API
+# =====================================
+
+@app.route("/api/auth/register", methods=["POST"])
+def auth_register_api():
+    if not database.available:
+        return jsonify({
+            "status": "error",
+            "message": "Database is temporarily unavailable."
+        }), 503
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({
+            "status": "error",
+            "message": "Request must contain JSON data."
+        }), 400
+
+    name = str(data.get("name", "")).strip()
+    email = str(data.get("email", "")).strip().lower()
+    password = data.get("password", "")
+
+    if len(name) < 2 or len(name) > 100:
+        return jsonify({
+            "status": "error",
+            "message": "Name must be between 2 and 100 characters."
+        }), 400
+
+    if not EMAIL_REGEX.match(email) or len(email) > 255:
+        return jsonify({
+            "status": "error",
+            "message": "Please enter a valid email address."
+        }), 400
+
+    if not isinstance(password, str) or len(password) < 6 or len(password) > 128:
+        return jsonify({
+            "status": "error",
+            "message": "Password must be at least 6 characters long."
+        }), 400
+
+    password_hash = generate_password_hash(password)
+    user, error_message = database.create_user(name, email, password_hash)
+    if error_message or not user:
+        status_code = 409 if "already exists" in (error_message or "") else 500
+        return jsonify({
+            "status": "error",
+            "message": error_message or "Unable to register user."
+        }), status_code
+
+    token = database.create_auth_session(user["user_id"])
+    response = jsonify({
+        "status": "success",
+        "message": "Account created successfully.",
+        "user": user,
+    })
+    if token:
+        _set_auth_cookie(response, token)
+    return response, 201
+
+
+@app.route("/api/auth/login", methods=["POST"])
+def auth_login_api():
+    if not database.available:
+        return jsonify({
+            "status": "error",
+            "message": "Database is temporarily unavailable."
+        }), 503
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({
+            "status": "error",
+            "message": "Request must contain JSON data."
+        }), 400
+
+    email = str(data.get("email", "")).strip().lower()
+    password = data.get("password", "")
+
+    if not email or not isinstance(password, str) or not password:
+        return jsonify({
+            "status": "error",
+            "message": "Please enter your email and password."
+        }), 400
+
+    user_doc = database.get_user_by_email(email)
+    if not user_doc or not check_password_hash(user_doc.get("password_hash", ""), password):
+        return jsonify({
+            "status": "error",
+            "message": "Invalid email or password."
+        }), 401
+
+    token = database.create_auth_session(user_doc["user_id"])
+    if not token:
+        return jsonify({
+            "status": "error",
+            "message": "Unable to start login session. Please try again."
+        }), 500
+
+    safe_user = database.get_user_by_id(user_doc["user_id"])
+    response = jsonify({
+        "status": "success",
+        "message": "Logged in successfully.",
+        "user": safe_user,
+    })
+    _set_auth_cookie(response, token)
+    return response, 200
+
+
+@app.route("/api/auth/logout", methods=["POST"])
+def auth_logout_api():
+    token = request.cookies.get(AUTH_COOKIE_NAME)
+    if token:
+        database.delete_auth_session(token)
+    response = jsonify({
+        "status": "success",
+        "message": "Logged out successfully.",
+    })
+    _clear_auth_cookie(response)
+    return response, 200
+
+
+@app.route("/api/auth/me", methods=["GET"])
+def auth_me_api():
+    user = get_current_user()
+    return jsonify({
+        "status": "success",
+        "authenticated": user is not None,
+        "user": user,
+    }), 200
 
 
 # =====================================
@@ -124,6 +292,7 @@ def url_scan_api():
             get_anonymous_session_id(),
             "URL",
             result,
+            user_id=get_current_user_id(),
         )
 
         return jsonify({
@@ -210,6 +379,7 @@ def pdf_scan_api():
             get_anonymous_session_id(),
             "PDF",
             result,
+            user_id=get_current_user_id(),
         )
 
         return jsonify({
@@ -290,6 +460,7 @@ def scan_apk_endpoint():
             get_anonymous_session_id(),
             "APK",
             result,
+            user_id=get_current_user_id(),
         )
 
         return jsonify({
@@ -316,6 +487,8 @@ def scan_apk_endpoint():
     finally:
         if temp_path and os.path.exists(temp_path):
             os.remove(temp_path)
+
+
 @app.route("/api/government/stats", methods=["GET"])
 def government_stats():
     try:
@@ -326,7 +499,7 @@ def government_stats():
             "data": data
         }), 200
 
-    except Exception as e:
+    except Exception:
         app.logger.exception("Government statistics error")
 
         return jsonify({
@@ -353,12 +526,19 @@ def scan_history_api():
     except ValueError:
         limit = 50
 
+    user = get_current_user()
+    user_id = user["user_id"] if user else None
+
     return jsonify({
         "status": "success",
-        "data": database.get_history(get_anonymous_session_id(), limit),
+        "data": database.get_history(get_anonymous_session_id(), limit, user_id=user_id),
         "database_available": True,
-        "identity_type": "temporary_anonymous_session",
-        "retention_notice": "Temporary anonymous history is retained for 30 days.",
+        "identity_type": "authenticated_user" if user_id else "temporary_anonymous_session",
+        "retention_notice": (
+            f"Signed in as {user['name']}. Scan history is retained for 30 days."
+            if user
+            else "Temporary anonymous history is retained for 30 days."
+        ),
     }), 200
 
 
@@ -373,7 +553,11 @@ def scan_report_api(scan_id):
             "message": "Scan history is temporarily unavailable.",
         }), 503
 
-    report = database.get_report(get_anonymous_session_id(), scan_id)
+    report = database.get_report(
+        get_anonymous_session_id(),
+        scan_id,
+        user_id=get_current_user_id(),
+    )
     if not report:
         return jsonify({
             "status": "error",
@@ -397,7 +581,11 @@ def delete_scan_api(scan_id):
             "message": "Scan history is temporarily unavailable.",
         }), 503
 
-    deleted = database.delete_scan(get_anonymous_session_id(), scan_id)
+    deleted = database.delete_scan(
+        get_anonymous_session_id(),
+        scan_id,
+        user_id=get_current_user_id(),
+    )
     if not deleted:
         return jsonify({
             "status": "error",
@@ -408,6 +596,7 @@ def delete_scan_api(scan_id):
         "status": "success",
         "message": "Scan history deleted.",
     }), 200
+
 
 # =====================================
 # CYBERSAFE AI CHAT API

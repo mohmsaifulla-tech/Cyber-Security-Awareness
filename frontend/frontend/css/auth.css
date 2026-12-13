@@ -1,0 +1,231 @@
+.cs-auth-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.cs-auth-btn {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.cs-auth-btn:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+}
+
+.cs-auth-user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(14, 165, 233, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #e2e8f0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cs-auth-logout-btn {
+    background: rgba(239, 68, 68, 0.14);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+}
+
+.cs-auth-logout-btn:hover {
+    background: rgba(239, 68, 68, 0.25);
+}
+
+.cs-auth-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    padding: 16px;
+}
+
+.cs-auth-backdrop.open {
+    display: flex;
+}
+
+.cs-auth-modal {
+    width: 100%;
+    max-width: 420px;
+    background: #0b1426;
+    color: #f1f5f9;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 16px;
+    padding: 24px 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    position: relative;
+    font-family: inherit;
+}
+
+.cs-auth-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: rgba(148, 163, 184, 0.14);
+    color: #cbd5e1;
+    border: none;
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.cs-auth-close:hover {
+    background: rgba(148, 163, 184, 0.28);
+    color: #ffffff;
+}
+
+.cs-auth-header h2 {
+    margin: 0 0 4px 0;
+    font-size: 1.3rem;
+    color: #f8fafc;
+}
+
+.cs-auth-header p {
+    margin: 0 0 18px 0;
+    font-size: 0.86rem;
+    color: #94a3b8;
+}
+
+.cs-auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.85);
+    padding: 4px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+}
+
+.cs-auth-tab {
+    background: transparent;
+    color: #94a3b8;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.cs-auth-tab.active {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #ffffff;
+}
+
+.cs-auth-field {
+    margin-bottom: 13px;
+}
+
+.cs-auth-field label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+}
+
+.cs-auth-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 0.92rem;
+    outline: none;
+}
+
+.cs-auth-field input:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+}
+
+.cs-auth-submit {
+    width: 100%;
+    margin-top: 6px;
+    padding: 11px 14px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cs-auth-submit:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.cs-auth-alert {
+    display: none;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    margin-bottom: 14px;
+    line-height: 1.4;
+}
+
+.cs-auth-alert.error {
+    display: block;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fecaca;
+}
+
+.cs-auth-alert.success {
+    display: block;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    color: #bbf7d0;
+}
+
+.cs-auth-footer {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: #94a3b8;
+}
+
+.cs-auth-footer button {
+    background: none;
+    border: none;
+    color: #38bdf8;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+}
