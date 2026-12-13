@@ -1,4 +1,4 @@
-﻿Flask
+Flask
 Flask-Cors
 python-dotenv
 requests
@@ -10,3 +10,4 @@ pymongo
 scikit-learn
 numpy
 joblib
+gunicorn

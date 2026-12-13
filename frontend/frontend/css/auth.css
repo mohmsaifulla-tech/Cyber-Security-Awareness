@@ -229,3 +229,59 @@
     cursor: pointer;
     padding: 0;
 }
+@media (max-width: 768px) {
+    .nav-actions {
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+    .cs-auth-btn,
+    .cs-auth-logout-btn {
+        padding: 6px 10px;
+        font-size: 0.78rem;
+    }
+    .cs-auth-user-pill {
+        padding: 5px 9px;
+        font-size: 0.76rem;
+        max-width: 115px;
+    }
+}
+.cs-auth-forgot-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: -6px 0 12px 0;
+}
+
+.cs-auth-link-btn {
+    background: none;
+    border: none;
+    color: #38bdf8;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+}
+
+.cs-auth-link-btn:hover {
+    text-decoration: underline;
+}
+
+.cs-auth-demo-code {
+    display: none;
+    margin-bottom: 13px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(14, 165, 233, 0.14);
+    border: 1px dashed rgba(56, 189, 248, 0.55);
+    color: #bae6fd;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.cs-auth-demo-code strong {
+    display: block;
+    font-size: 1.25rem;
+    letter-spacing: 4px;
+    color: #ffffff;
+    margin-top: 4px;
+}

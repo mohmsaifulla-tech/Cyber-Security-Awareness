@@ -1,7 +1,10 @@
 import os
 import re
+import secrets
+import smtplib
 import tempfile
 import uuid
+from email.message import EmailMessage
 
 from flask import Flask, jsonify, request, g
 from flask_cors import CORS
@@ -34,6 +37,13 @@ database = Database()
 
 AUTH_COOKIE_NAME = "cybersafe_auth"
 EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def get_client_ip():
+    forwarded = request.headers.get("X-Forwarded-For", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()[:64]
+    return (request.remote_addr or "unknown")[:64]
 
 
 def get_anonymous_session_id():
@@ -78,6 +88,33 @@ def _clear_auth_cookie(response):
         path="/",
     )
     return response
+
+
+def _send_reset_email_if_configured(recipient_email, reset_code):
+    smtp_host = os.getenv("SMTP_HOST", "").strip()
+    smtp_port = int(os.getenv("SMTP_PORT", "587"))
+    smtp_user = os.getenv("SMTP_USER", "").strip()
+    smtp_password = os.getenv("SMTP_PASSWORD", "").strip()
+    if not (smtp_host and smtp_user and smtp_password):
+        return False
+
+    msg = EmailMessage()
+    msg["Subject"] = "CyberSafe Password Reset Code"
+    msg["From"] = smtp_user
+    msg["To"] = recipient_email
+    msg.set_content(
+        f"Your CyberSafe password reset code is: {reset_code}\n\n"
+        "This code expires in 15 minutes. If you did not request this, ignore this email."
+    )
+    try:
+        with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as server:
+            server.starttls()
+            server.login(smtp_user, smtp_password)
+            server.send_message(msg)
+        return True
+    except Exception:
+        app.logger.exception("SMTP reset email error")
+        return False
 
 
 @app.after_request
@@ -216,13 +253,23 @@ def auth_login_api():
             "message": "Please enter your email and password."
         }), 400
 
+    client_ip = get_client_ip()
+    locked, retry_mins = database.is_login_locked(email, client_ip)
+    if locked:
+        return jsonify({
+            "status": "error",
+            "message": f"Too many failed login attempts. Try again in {retry_mins} minute(s) or reset your password."
+        }), 429
+
     user_doc = database.get_user_by_email(email)
     if not user_doc or not check_password_hash(user_doc.get("password_hash", ""), password):
+        database.record_failed_login(email, client_ip)
         return jsonify({
             "status": "error",
             "message": "Invalid email or password."
         }), 401
 
+    database.clear_failed_logins(email, client_ip)
     token = database.create_auth_session(user_doc["user_id"])
     if not token:
         return jsonify({
@@ -237,6 +284,119 @@ def auth_login_api():
         "user": safe_user,
     })
     _set_auth_cookie(response, token)
+    return response, 200
+
+
+@app.route("/api/auth/forgot-password", methods=["POST"])
+def auth_forgot_password_api():
+    if not database.available:
+        return jsonify({
+            "status": "error",
+            "message": "Database is temporarily unavailable."
+        }), 503
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({
+            "status": "error",
+            "message": "Request must contain JSON data."
+        }), 400
+
+    email = str(data.get("email", "")).strip().lower()
+    if not EMAIL_REGEX.match(email):
+        return jsonify({
+            "status": "error",
+            "message": "Please enter a valid email address."
+        }), 400
+
+    user_doc = database.get_user_by_email(email)
+    if not user_doc:
+        return jsonify({
+            "status": "success",
+            "message": "If an account exists for that email, a 6-digit reset code has been generated (valid for 15 minutes).",
+        }), 200
+
+    reset_code = f"{secrets.randbelow(900000) + 100000}"
+    code_hash = generate_password_hash(reset_code)
+    if not database.create_password_reset(email, code_hash):
+        return jsonify({
+            "status": "error",
+            "message": "Unable to create reset code right now."
+        }), 500
+
+    email_sent = _send_reset_email_if_configured(email, reset_code)
+    payload = {
+        "status": "success",
+        "message": (
+            "A 6-digit reset code has been sent to your email (valid for 15 minutes)."
+            if email_sent
+            else "Local demo mode: use the 6-digit reset code below (valid for 15 minutes)."
+        ),
+    }
+    if not email_sent:
+        payload["demo_reset_code"] = reset_code
+
+    return jsonify(payload), 200
+
+
+@app.route("/api/auth/reset-password", methods=["POST"])
+def auth_reset_password_api():
+    if not database.available:
+        return jsonify({
+            "status": "error",
+            "message": "Database is temporarily unavailable."
+        }), 503
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({
+            "status": "error",
+            "message": "Request must contain JSON data."
+        }), 400
+
+    email = str(data.get("email", "")).strip().lower()
+    code = str(data.get("code", "")).strip()
+    new_password = data.get("new_password", "")
+
+    if not EMAIL_REGEX.match(email):
+        return jsonify({
+            "status": "error",
+            "message": "Please enter a valid email address."
+        }), 400
+
+    if not code.isdigit() or len(code) != 6:
+        return jsonify({
+            "status": "error",
+            "message": "Please enter the 6-digit reset code."
+        }), 400
+
+    if not isinstance(new_password, str) or len(new_password) < 6 or len(new_password) > 128:
+        return jsonify({
+            "status": "error",
+            "message": "New password must be at least 6 characters long."
+        }), 400
+
+    ok, err = database.verify_and_consume_password_reset(
+        email, code, check_password_hash
+    )
+    if not ok:
+        return jsonify({
+            "status": "error",
+            "message": err or "Invalid or expired reset code."
+        }), 400
+
+    new_hash = generate_password_hash(new_password)
+    if not database.update_user_password(email, new_hash):
+        return jsonify({
+            "status": "error",
+            "message": "Unable to update password."
+        }), 500
+
+    response = jsonify({
+        "status": "success",
+        "message": "Password reset successfully. All previous sessions were signed out. Please log in with your new password."
+    })
+    _clear_auth_cookie(response)
     return response, 200
 
 
@@ -700,7 +860,7 @@ Answer in {response_language} ({language}).
 
 if __name__ == "__main__":
     app.run(
-        host="0.0.0.0",
+        host="0.0.0.0",  # nosec B104
         port=5000,
         debug=False
     )

@@ -1,7 +1,7 @@
 import os
 import secrets
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit, urlunsplit
 
 try:
@@ -11,6 +11,13 @@ except ImportError:
     MongoClient = None
     DuplicateKeyError = Exception
     PyMongoError = Exception
+
+
+MAX_ACTIVE_SESSIONS_PER_USER = 5
+MAX_FAILED_LOGINS = 5
+LOCKOUT_MINUTES = 15
+RESET_CODE_TTL_SECONDS = 15 * 60
+MAX_RESET_ATTEMPTS = 5
 
 
 class Database:
@@ -50,25 +57,31 @@ class Database:
             expireAfterSeconds=60 * 60 * 24 * 30,
             name="scan_reports_30_day_retention",
         )
-        self.db.users.create_index(
-            "email",
-            unique=True,
-            name="users_email_unique",
-        )
-        self.db.users.create_index(
-            "user_id",
-            unique=True,
-            name="users_id_unique",
-        )
+        self.db.users.create_index("email", unique=True, name="users_email_unique")
+        self.db.users.create_index("user_id", unique=True, name="users_id_unique")
         self.db.user_sessions.create_index(
-            "token",
-            unique=True,
-            name="user_sessions_token_unique",
+            "token", unique=True, name="user_sessions_token_unique"
         )
         self.db.user_sessions.create_index(
             "created_at",
             expireAfterSeconds=60 * 60 * 24 * 30,
             name="user_sessions_30_day_retention",
+        )
+        self.db.password_resets.create_index(
+            "email", unique=True, name="password_resets_email_unique"
+        )
+        self.db.password_resets.create_index(
+            "created_at",
+            expireAfterSeconds=RESET_CODE_TTL_SECONDS,
+            name="password_resets_15m_ttl",
+        )
+        self.db.login_attempts.create_index(
+            "attempt_key", unique=True, name="login_attempts_key_unique"
+        )
+        self.db.login_attempts.create_index(
+            "updated_at",
+            expireAfterSeconds=LOCKOUT_MINUTES * 60,
+            name="login_attempts_15m_ttl",
         )
 
     @property
@@ -158,7 +171,7 @@ class Database:
         except PyMongoError:
             return None
 
-    def create_auth_session(self, user_id):
+    def create_auth_session(self, user_id, max_sessions=MAX_ACTIVE_SESSIONS_PER_USER):
         if not self.available or not user_id:
             return None
         token = secrets.token_urlsafe(32)
@@ -168,6 +181,16 @@ class Database:
                 "user_id": user_id,
                 "created_at": self.utc_now(),
             })
+            # Cap concurrent sessions per user by pruning oldest excess sessions
+            active = list(
+                self.db.user_sessions.find(
+                    {"user_id": user_id},
+                    {"_id": 0, "token": 1},
+                ).sort("created_at", -1)
+            )
+            if len(active) > max_sessions:
+                stale_tokens = [s["token"] for s in active[max_sessions:]]
+                self.db.user_sessions.delete_many({"token": {"$in": stale_tokens}})
             return token
         except PyMongoError:
             return None
@@ -192,6 +215,159 @@ class Database:
         try:
             result = self.db.user_sessions.delete_one({"token": token})
             return result.deleted_count > 0
+        except PyMongoError:
+            return False
+
+    def delete_all_user_sessions(self, user_id):
+        if not self.available or not user_id:
+            return 0
+        try:
+            return self.db.user_sessions.delete_many({"user_id": user_id}).deleted_count
+        except PyMongoError:
+            return 0
+
+    # ---------- Brute-Force Protection ----------
+
+    @staticmethod
+    def _attempt_key(email, client_ip):
+        return f"{str(email or '').strip().lower()}|{str(client_ip or 'unknown').strip()[:64]}"
+
+    def is_login_locked(self, email, client_ip):
+        if not self.available:
+            return False, 0
+        try:
+            doc = self.db.login_attempts.find_one(
+                {"attempt_key": self._attempt_key(email, client_ip)},
+                {"_id": 0},
+            )
+            if not doc or not doc.get("locked_until"):
+                return False, 0
+            locked_until = doc["locked_until"]
+            if locked_until.tzinfo is None:
+                locked_until = locked_until.replace(tzinfo=timezone.utc)
+            now = self.utc_now()
+            if locked_until > now:
+                remaining = int((locked_until - now).total_seconds() // 60) + 1
+                return True, max(1, remaining)
+            return False, 0
+        except PyMongoError:
+            return False, 0
+
+    def record_failed_login(self, email, client_ip):
+        if not self.available:
+            return 0
+        key = self._attempt_key(email, client_ip)
+        now = self.utc_now()
+        try:
+            doc = self.db.login_attempts.find_one({"attempt_key": key}) or {}
+            count = int(doc.get("count", 0)) + 1
+            locked_until = (
+                now + timedelta(minutes=LOCKOUT_MINUTES)
+                if count >= MAX_FAILED_LOGINS
+                else None
+            )
+            self.db.login_attempts.update_one(
+                {"attempt_key": key},
+                {
+                    "$set": {
+                        "attempt_key": key,
+                        "count": count,
+                        "locked_until": locked_until,
+                        "updated_at": now,
+                    }
+                },
+                upsert=True,
+            )
+            return count
+        except PyMongoError:
+            return 0
+
+    def clear_failed_logins(self, email, client_ip=None):
+        if not self.available:
+            return
+        try:
+            if client_ip:
+                self.db.login_attempts.delete_one(
+                    {"attempt_key": self._attempt_key(email, client_ip)}
+                )
+            else:
+                prefix = f"{str(email or '').strip().lower()}|"
+                self.db.login_attempts.delete_many(
+                    {"attempt_key": {"$regex": f"^{_escape_regex(prefix)}"}}
+                )
+        except PyMongoError:
+            return
+
+    # ---------- Password Reset ----------
+
+    def create_password_reset(self, email, code_hash):
+        if not self.available:
+            return False
+        clean_email = str(email or "").strip().lower()
+        try:
+            self.db.password_resets.replace_one(
+                {"email": clean_email},
+                {
+                    "email": clean_email,
+                    "code_hash": code_hash,
+                    "attempts": 0,
+                    "created_at": self.utc_now(),
+                },
+                upsert=True,
+            )
+            return True
+        except PyMongoError:
+            return False
+
+    def verify_and_consume_password_reset(self, email, code, check_hash_fn):
+        if not self.available:
+            return False, "Database is temporarily unavailable."
+        clean_email = str(email or "").strip().lower()
+        try:
+            doc = self.db.password_resets.find_one({"email": clean_email})
+            if not doc:
+                return False, "Reset code is invalid or has expired."
+
+            created_at = doc.get("created_at")
+            if created_at:
+                if created_at.tzinfo is None:
+                    created_at = created_at.replace(tzinfo=timezone.utc)
+                if (self.utc_now() - created_at).total_seconds() > RESET_CODE_TTL_SECONDS:
+                    self.db.password_resets.delete_one({"email": clean_email})
+                    return False, "Reset code has expired. Please request a new one."
+
+            attempts = int(doc.get("attempts", 0))
+            if attempts >= MAX_RESET_ATTEMPTS:
+                self.db.password_resets.delete_one({"email": clean_email})
+                return False, "Too many invalid attempts. Please request a new code."
+
+            if not check_hash_fn(doc.get("code_hash", ""), str(code or "").strip()):
+                self.db.password_resets.update_one(
+                    {"email": clean_email},
+                    {"$inc": {"attempts": 1}},
+                )
+                return False, "Invalid reset code."
+
+            self.db.password_resets.delete_one({"email": clean_email})
+            return True, None
+        except PyMongoError:
+            return False, "Unable to verify reset code right now."
+
+    def update_user_password(self, email, new_password_hash):
+        if not self.available:
+            return False
+        clean_email = str(email or "").strip().lower()
+        try:
+            user = self.db.users.find_one({"email": clean_email}, {"_id": 0, "user_id": 1})
+            if not user:
+                return False
+            self.db.users.update_one(
+                {"email": clean_email},
+                {"$set": {"password_hash": new_password_hash}},
+            )
+            self.delete_all_user_sessions(user["user_id"])
+            self.clear_failed_logins(clean_email)
+            return True
         except PyMongoError:
             return False
 
@@ -310,6 +486,11 @@ def sanitize_url(value):
         return urlunsplit((parsed.scheme, parsed.netloc, parsed.path, "", ""))
     except Exception:
         return ""
+
+
+def _escape_regex(text):
+    import re
+    return re.escape(text)
 
 
 def _limited_strings(value, limit, max_length):
