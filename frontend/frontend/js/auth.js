@@ -77,7 +77,8 @@
                 <div class="cs-auth-footer" id="csAuthFooter">
                     New to CyberSafe? <button type="button" id="csAuthSwitchBtn">Create an account</button>
                 </div>
-            </div>
+                <div style="margin-top:8px;"><a href="admin.html" style="color:#64748b;font-size:0.78rem;text-decoration:none;">Admin Portal &rarr;</a></div>
+                </div>
         `;
         document.body.appendChild(backdrop);
 

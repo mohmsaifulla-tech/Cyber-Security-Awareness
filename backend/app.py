@@ -424,6 +424,70 @@ def auth_me_api():
 
 
 # =====================================
+
+# =====================================
+# ADMIN API (ROLE-BASED ACCESS CONTROL)
+# =====================================
+
+def _require_admin():
+    user = get_current_user()
+    if not user:
+        return None, (jsonify({
+            "status": "error",
+            "message": "Admin login required."
+        }), 401)
+    if user.get("role") != "admin":
+        return None, (jsonify({
+            "status": "error",
+            "message": "Forbidden: Admin privileges required."
+        }), 403)
+    return user, None
+
+
+@app.route("/api/admin/overview", methods=["GET"])
+def admin_overview_api():
+    _admin, err = _require_admin()
+    if err:
+        return err
+    overview = database.get_admin_overview()
+    if overview is None:
+        return jsonify({"status": "error", "message": "Database unavailable."}), 503
+    return jsonify({"status": "success", "data": overview}), 200
+
+
+@app.route("/api/admin/users", methods=["GET"])
+def admin_users_api():
+    _admin, err = _require_admin()
+    if err:
+        return err
+    return jsonify({"status": "success", "data": database.list_all_users()}), 200
+
+
+@app.route("/api/admin/scans", methods=["GET"])
+def admin_scans_api():
+    _admin, err = _require_admin()
+    if err:
+        return err
+    return jsonify({"status": "success", "data": database.list_all_scans()}), 200
+
+
+@app.route("/api/admin/users/<target_user_id>", methods=["DELETE"])
+def admin_delete_user_api(target_user_id):
+    admin_user, err = _require_admin()
+    if err:
+        return err
+    if target_user_id == admin_user.get("user_id"):
+        return jsonify({
+            "status": "error",
+            "message": "You cannot delete your own active admin account."
+        }), 400
+    deleted = database.delete_user_by_id(target_user_id)
+    if not deleted:
+        return jsonify({"status": "error", "message": "User not found."}), 404
+    return jsonify({"status": "success", "message": "User deleted."}), 200
+
+
+# =====================================
 # URL SCANNER API
 # =====================================
 

@@ -285,3 +285,25 @@
     color: #ffffff;
     margin-top: 4px;
 }
+/* Light mode contrast fix */
+body.light-mode .cs-auth-user-pill,
+body.light-theme .cs-auth-user-pill,
+body.light .cs-auth-user-pill,
+html.light-mode .cs-auth-user-pill,
+html.light .cs-auth-user-pill,
+[data-theme="light"] .cs-auth-user-pill {
+    color: #0f172a;
+    background: rgba(14, 165, 233, 0.16);
+    border-color: rgba(2, 132, 199, 0.45);
+}
+
+body.light-mode .cs-auth-logout-btn,
+body.light-theme .cs-auth-logout-btn,
+body.light .cs-auth-logout-btn,
+html.light-mode .cs-auth-logout-btn,
+html.light .cs-auth-logout-btn,
+[data-theme="light"] .cs-auth-logout-btn {
+    color: #b91c1c;
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(220, 38, 38, 0.45);
+}

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberSafe | Admin Portal</title>
+    <script src="js/api-config.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #060d1f;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 14px 24px;
+            background: #081229;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+        }
+        .brand {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #f8fafc;
+            text-decoration: none;
+        }
+        .brand span { color: #38bdf8; }
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            background: rgba(14, 165, 233, 0.14);
+            color: #bae6fd;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn:hover { background: rgba(14, 165, 233, 0.28); }
+        .btn-primary {
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+            border: none;
+            color: #fff;
+        }
+        .btn-danger {
+            border-color: rgba(239, 68, 68, 0.45);
+            background: rgba(239, 68, 68, 0.14);
+            color: #fca5a5;
+        }
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 24px 18px 48px;
+        }
+        .login-wrap {
+            max-width: 420px;
+            margin: 56px auto;
+            background: #0b1426;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 16px;
+            padding: 26px 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+        }
+        .login-wrap h1 { margin: 0 0 6px; font-size: 1.35rem; color: #f8fafc; }
+        .login-wrap p { margin: 0 0 18px; font-size: 0.88rem; color: #94a3b8; }
+        .field { margin-bottom: 14px; }
+        .field label { display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+        .field input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 0.94rem;
+            outline: none;
+        }
+        .field input:focus { border-color: #38bdf8; }
+        .alert {
+            display: none;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+        }
+        .alert.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #fecaca;
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .kpi-card {
+            background: #0b1426;
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            border-radius: 14px;
+            padding: 16px 18px;
+        }
+        .kpi-label { font-size: 0.8rem; color: #94a3b8; margin-bottom: 6px; }
+        .kpi-value { font-size: 1.7rem; font-weight: 700; color: #f8fafc; }
+        .kpi-sub { font-size: 0.78rem; color: #38bdf8; margin-top: 4px; }
+        .panel {
+            background: #0b1426;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        .panel h2 { margin: 0 0 14px; font-size: 1.05rem; color: #f8fafc; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 10px 10px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+            white-space: nowrap;
+        }
+        th { color: #94a3b8; font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+        .pill {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+        .pill-admin { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+        .pill-user { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+        .pill-HIGH { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+        .pill-MEDIUM { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+        .pill-LOW, .pill-ACTIVE { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+        .del-btn {
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            background: rgba(239, 68, 68, 0.14);
+            color: #fca5a5;
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 0.76rem;
+            cursor: pointer;
+        }
+        .del-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a href="index.html" class="brand">&#10022; Cyber<span>Safe</span> Admin</a>
+        <div class="top-actions" id="topActions">
+            <a href="index.html" class="btn">Back to App</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="loginView" class="login-wrap" style="display:none;">
+            <h1>Admin Portal Sign In</h1>
+            <p>Sign in with an administrator account to monitor users, threat scans, and ML models.</p>
+            <div id="loginAlert" class="alert"></div>
+            <form id="adminLoginForm">
+                <div class="field">
+                    <label for="adminEmail">Admin Email</label>
+                    <input id="adminEmail" type="email" placeholder="admin@cybersafe.local" required>
+                </div>
+                <div class="field">
+                    <label for="adminPassword">Password</label>
+                    <input id="adminPassword" type="password" placeholder="Enter admin password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Sign In to Admin Dashboard</button>
+            </form>
+        </section>
+
+        <section id="dashboardView" style="display:none;">
+            <div class="kpi-grid" id="kpiGrid"></div>
+
+            <div class="panel">
+                <h2>Active Machine Learning Models (MongoDB Atlas)</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>Type</th>
+                            <th>Samples</th>
+                            <th>Accuracy</th>
+                            <th>Precision</th>
+                            <th>Recall</th>
+                            <th>F1 Score</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modelsBody"></tbody>
+                </table>
+            </div>
+
+            <div class="panel">
+                <h2>Registered Users</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Created</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersBody"></tbody>
+                </table>
+            </div>
+
+            <div class="panel">
+                <h2>Recent Threat Scans</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Risk</th>
+                            <th>Summary</th>
+                            <th>Identity</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scansBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function apiUrl(path) {
+            return typeof window.getCyberSafeApiUrl === "function" ? window.getCyberSafeApiUrl(path) : path;
+        }
+        function esc(s) {
+            const d = document.createElement("div");
+            d.textContent = s == null ? "" : String(s);
+            return d.innerHTML;
+        }
+        function pct(v) {
+            return typeof v === "number" ? (v * 100).toFixed(2) + "%" : "-";
+        }
+        function showAlert(msg) {
+            const el = document.getElementById("loginAlert");
+            el.className = msg ? "alert error" : "alert";
+            el.textContent = msg || "";
+        }
+
+        let currentAdmin = null;
+
+        async function checkSession() {
+            try {
+                const res = await fetch(apiUrl("/api/auth/me"), { credentials: "include" });
+                const data = await res.json();
+                if (data.authenticated && data.user && data.user.role === "admin") {
+                    currentAdmin = data.user;
+                    showDashboard();
+                    return;
+                }
+                if (data.authenticated && data.user && data.user.role !== "admin") {
+                    showLogin("Signed in as " + data.user.email + " (standard user). Please sign in with an Admin account.");
+                    return;
+                }
+            } catch (_e) {}
+            showLogin("");
+        }
+
+        function showLogin(msg) {
+            document.getElementById("loginView").style.display = "block";
+            document.getElementById("dashboardView").style.display = "none";
+            document.getElementById("topActions").innerHTML = '<a href="index.html" class="btn">Back to App</a>';
+            showAlert(msg);
+        }
+
+        async function showDashboard() {
+            document.getElementById("loginView").style.display = "none";
+            document.getElementById("dashboardView").style.display = "block";
+            document.getElementById("topActions").innerHTML = `
+                <span style="font-size:0.84rem;color:#94a3b8;">&#128737; ${esc(currentAdmin.email)}</span>
+                <button class="btn" onclick="loadDashboardData()">Refresh</button>
+                <a href="index.html" class="btn">Main App</a>
+                <button class="btn btn-danger" onclick="adminLogout()">Logout</button>
+            `;
+            await loadDashboardData();
+        }
+
+        async function loadDashboardData() {
+            const [ovRes, uRes, sRes] = await Promise.all([
+                fetch(apiUrl("/api/admin/overview"), { credentials: "include" }),
+                fetch(apiUrl("/api/admin/users"), { credentials: "include" }),
+                fetch(apiUrl("/api/admin/scans"), { credentials: "include" }),
+            ]);
+
+            if (!ovRes.ok) {
+                showLogin("Admin session expired. Please sign in again.");
+                return;
+            }
+
+            const ov = (await ovRes.json()).data;
+            const users = (await uRes.json()).data || [];
+            const scans = (await sRes.json()).data || [];
+
+            document.getElementById("kpiGrid").innerHTML = `
+                <div class="kpi-card">
+                    <div class="kpi-label">Registered Users</div>
+                    <div class="kpi-value">${ov.total_users}</div>
+                    <div class="kpi-sub">${ov.total_admins} admin(s)</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Active Login Sessions</div>
+                    <div class="kpi-value">${ov.active_sessions}</div>
+                    <div class="kpi-sub">Max 5 per user</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Scans</div>
+                    <div class="kpi-value">${ov.total_scans}</div>
+                    <div class="kpi-sub">URL ${ov.scans_by_type.URL} &middot; PDF ${ov.scans_by_type.PDF} &middot; APK ${ov.scans_by_type.APK}</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">High-Risk Threats</div>
+                    <div class="kpi-value" style="color:#f87171;">${ov.scans_by_risk.HIGH}</div>
+                    <div class="kpi-sub">Med ${ov.scans_by_risk.MEDIUM} &middot; Low ${ov.scans_by_risk.LOW}</div>
+                </div>
+            `;
+
+            document.getElementById("modelsBody").innerHTML = (ov.model_versions || []).map(m => `
+                <tr>
+                    <td><strong>${esc(m.model_name)}</strong></td>
+                    <td>${esc(m.scan_type)}</td>
+                    <td>${esc(m.training_samples)}</td>
+                    <td>${pct(m.accuracy)}</td>
+                    <td>${pct(m.precision)}</td>
+                    <td>${pct(m.recall)}</td>
+                    <td>${pct(m.f1_score)}</td>
+                    <td><span class="pill pill-${esc(m.status)}">${esc(m.status)}</span></td>
+                </tr>
+            `).join("") || '<tr><td colspan="8">No models registered.</td></tr>';
+
+            document.getElementById("usersBody").innerHTML = users.map(u => `
+                <tr>
+                    <td>${esc(u.name)}</td>
+                    <td>${esc(u.email)}</td>
+                    <td><span class="pill pill-${esc(u.role)}">${esc(u.role)}</span></td>
+                    <td>${esc((u.created_at || "").slice(0, 19).replace("T", " "))}</td>
+                    <td>
+                        <button class="del-btn" ${u.user_id === currentAdmin.user_id ? "disabled" : ""}
+                            onclick="deleteUser('${esc(u.user_id)}', '${esc(u.email)}')">Delete</button>
+                    </td>
+                </tr>
+            `).join("") || '<tr><td colspan="5">No users found.</td></tr>';
+
+            document.getElementById("scansBody").innerHTML = scans.map(s => `
+                <tr>
+                    <td><strong>${esc(s.scan_type)}</strong></td>
+                    <td><span class="pill pill-${esc(s.risk_level)}">${esc(s.risk_level)}</span></td>
+                    <td style="max-width:340px;overflow:hidden;text-overflow:ellipsis;">${esc(s.summary)}</td>
+                    <td>${s.authenticated_user_id ? "Logged-in User" : "Anonymous / Guard"}</td>
+                    <td>${esc((s.scan_timestamp || "").slice(0, 19).replace("T", " "))}</td>
+                </tr>
+            `).join("") || '<tr><td colspan="5">No scans recorded yet.</td></tr>';
+        }
+
+        async function deleteUser(uid, email) {
+            if (!confirm("Delete user " + email + "?")) return;
+            const res = await fetch(apiUrl("/api/admin/users/" + encodeURIComponent(uid)), {
+                method: "DELETE",
+                credentials: "include",
+            });
+            if (res.ok) loadDashboardData();
+        }
+
+        async function adminLogout() {
+            await fetch(apiUrl("/api/auth/logout"), { method: "POST", credentials: "include" });
+            currentAdmin = null;
+            showLogin("");
+        }
+
+        document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            showAlert("");
+            const email = document.getElementById("adminEmail").value.trim();
+            const password = document.getElementById("adminPassword").value;
+            try {
+                const res = await fetch(apiUrl("/api/auth/login"), {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify({ email, password }),
+                });
+                const data = await res.json();
+                if (!res.ok || data.status !== "success") {
+                    showAlert(data.message || "Invalid credentials.");
+                    return;
+                }
+                if (!data.user || data.user.role !== "admin") {
+                    showAlert("Access denied: This account does not have Admin privileges.");
+                    return;
+                }
+                currentAdmin = data.user;
+                showDashboard();
+            } catch (_err) {
+                showAlert("Could not reach CyberSafe backend.");
+            }
+        });
+
+        checkSession();
+    </script>
+</body>
+</html>

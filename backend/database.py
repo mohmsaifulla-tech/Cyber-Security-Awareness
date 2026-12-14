@@ -119,7 +119,7 @@ class Database:
 
     # ---------- User Authentication ----------
 
-    def create_user(self, name, email, password_hash):
+    def create_user(self, name, email, password_hash, role="user"):
         if not self.available:
             return None, "Database is temporarily unavailable."
 
@@ -133,6 +133,7 @@ class Database:
             "name": clean_name,
             "email": clean_email,
             "password_hash": password_hash,
+            "role": "admin" if role == "admin" else "user",
             "created_at": created_at,
         }
         try:
@@ -142,6 +143,7 @@ class Database:
                 "name": clean_name,
                 "email": clean_email,
                 "created_at": created_at,
+                "role": "admin" if role == "admin" else "user",
             }), None
         except DuplicateKeyError:
             return None, "An account with this email already exists."
@@ -167,6 +169,8 @@ class Database:
                 {"user_id": user_id},
                 {"_id": 0, "password_hash": 0},
             )
+            if user and "role" not in user:
+                user["role"] = "user"
             return _json_safe(user) if user else None
         except PyMongoError:
             return None
@@ -368,6 +372,93 @@ class Database:
             self.delete_all_user_sessions(user["user_id"])
             self.clear_failed_logins(clean_email)
             return True
+        except PyMongoError:
+            return False
+
+
+    # ---------- Admin Queries (RBAC) ----------
+
+    def set_user_role(self, email, role):
+        if not self.available:
+            return False
+        clean_email = str(email or "").strip().lower()
+        clean_role = "admin" if role == "admin" else "user"
+        try:
+            res = self.db.users.update_one(
+                {"email": clean_email},
+                {"$set": {"role": clean_role}},
+            )
+            return res.matched_count > 0
+        except PyMongoError:
+            return False
+
+    def get_admin_overview(self):
+        if not self.available:
+            return None
+        try:
+            total_users = self.db.users.count_documents({})
+            total_admins = self.db.users.count_documents({"role": "admin"})
+            active_sessions = self.db.user_sessions.count_documents({})
+            total_scans = self.db.scan_history.count_documents({})
+            scans_by_type = {
+                t: self.db.scan_history.count_documents({"scan_type": t})
+                for t in ("URL", "PDF", "APK")
+            }
+            scans_by_risk = {
+                r: self.db.scan_history.count_documents({"risk_level": r})
+                for r in ("HIGH", "MEDIUM", "LOW")
+            }
+            models = list(self.db.model_versions.find({}, {"_id": 0}))
+            return _json_safe({
+                "total_users": total_users,
+                "total_admins": total_admins,
+                "active_sessions": active_sessions,
+                "total_scans": total_scans,
+                "scans_by_type": scans_by_type,
+                "scans_by_risk": scans_by_risk,
+                "model_versions": models,
+            })
+        except PyMongoError:
+            return None
+
+    def list_all_users(self, limit=100):
+        if not self.available:
+            return []
+        try:
+            cursor = self.db.users.find(
+                {},
+                {"_id": 0, "password_hash": 0},
+            ).sort("created_at", -1).limit(max(1, min(limit, 200)))
+            users = []
+            for u in cursor:
+                if "role" not in u:
+                    u["role"] = "user"
+                users.append(u)
+            return _json_safe(users)
+        except PyMongoError:
+            return []
+
+    def list_all_scans(self, limit=50):
+        if not self.available:
+            return []
+        try:
+            cursor = self.db.scan_history.find(
+                {},
+                {"_id": 0},
+            ).sort("scan_timestamp", -1).limit(max(1, min(limit, 200)))
+            return _json_safe(list(cursor))
+        except PyMongoError:
+            return []
+
+    def delete_user_by_id(self, user_id):
+        if not self.available or not user_id:
+            return False
+        try:
+            res = self.db.users.delete_one({"user_id": user_id})
+            if res.deleted_count:
+                self.delete_all_user_sessions(user_id)
+                return True
+            return False
         except PyMongoError:
             return False
 
