@@ -1,0 +1,143 @@
+{
+  "URL (PhiUSIIL)": [
+    {
+      "algorithm": "Random Forest (Deployed)",
+      "accuracy": 0.8516,
+      "precision": 0.9052,
+      "recall": 0.729,
+      "f1_score": 0.8076,
+      "train_sec": "-",
+      "pred_ms": "-"
+    },
+    {
+      "algorithm": "Logistic Regression",
+      "accuracy": 0.822,
+      "precision": 0.8749,
+      "recall": 0.6804,
+      "f1_score": 0.7655,
+      "train_sec": 0.65,
+      "pred_ms": 3.7
+    },
+    {
+      "algorithm": "SVM",
+      "accuracy": 0.8223,
+      "precision": 0.8849,
+      "recall": 0.6711,
+      "f1_score": 0.7633,
+      "train_sec": 2.15,
+      "pred_ms": 9.7
+    },
+    {
+      "algorithm": "KNN (k=5)",
+      "accuracy": 0.8385,
+      "precision": 0.8761,
+      "recall": 0.7243,
+      "f1_score": 0.793,
+      "train_sec": 0.06,
+      "pred_ms": 5034.5
+    },
+    {
+      "algorithm": "XGBoost",
+      "accuracy": 0.8526,
+      "precision": 0.9345,
+      "recall": 0.7041,
+      "f1_score": 0.8031,
+      "train_sec": 3.18,
+      "pred_ms": 21.8
+    }
+  ],
+  "PDF (CIC-Evasive-PDFMal2022)": [
+    {
+      "algorithm": "Random Forest (Deployed)",
+      "accuracy": 0.9925,
+      "precision": 0.9902,
+      "recall": 0.9964,
+      "f1_score": 0.9933,
+      "train_sec": "-",
+      "pred_ms": "-"
+    },
+    {
+      "algorithm": "Logistic Regression",
+      "accuracy": 0.9362,
+      "precision": 0.9731,
+      "recall": 0.91,
+      "f1_score": 0.9405,
+      "train_sec": 0.04,
+      "pred_ms": 0.5
+    },
+    {
+      "algorithm": "SVM",
+      "accuracy": 0.9691,
+      "precision": 0.9843,
+      "recall": 0.9595,
+      "f1_score": 0.9717,
+      "train_sec": 0.37,
+      "pred_ms": 145.9
+    },
+    {
+      "algorithm": "KNN (k=5)",
+      "accuracy": 0.9796,
+      "precision": 0.9803,
+      "recall": 0.9829,
+      "f1_score": 0.9816,
+      "train_sec": 0.0,
+      "pred_ms": 16.6
+    },
+    {
+      "algorithm": "XGBoost",
+      "accuracy": 0.9925,
+      "precision": 0.9902,
+      "recall": 0.9964,
+      "f1_score": 0.9933,
+      "train_sec": 0.13,
+      "pred_ms": 2.5
+    }
+  ],
+  "APK (TUANDROMD)": [
+    {
+      "algorithm": "Random Forest (Deployed)",
+      "accuracy": 0.9955,
+      "precision": 0.9986,
+      "recall": 0.9958,
+      "f1_score": 0.9972,
+      "train_sec": "-",
+      "pred_ms": "-"
+    },
+    {
+      "algorithm": "Logistic Regression",
+      "accuracy": 0.991,
+      "precision": 0.9944,
+      "recall": 0.9944,
+      "f1_score": 0.9944,
+      "train_sec": 0.03,
+      "pred_ms": 0.9
+    },
+    {
+      "algorithm": "SVM",
+      "accuracy": 0.9922,
+      "precision": 1.0,
+      "recall": 0.9902,
+      "f1_score": 0.9951,
+      "train_sec": 0.11,
+      "pred_ms": 37.2
+    },
+    {
+      "algorithm": "KNN (k=5)",
+      "accuracy": 0.9888,
+      "precision": 0.9889,
+      "recall": 0.9972,
+      "f1_score": 0.993,
+      "train_sec": 0.01,
+      "pred_ms": 19.3
+    },
+    {
+      "algorithm": "XGBoost",
+      "accuracy": 0.9955,
+      "precision": 0.9944,
+      "recall": 1.0,
+      "f1_score": 0.9972,
+      "train_sec": 0.16,
+      "pred_ms": 1.9
+    }
+  ]
+}

@@ -893,15 +893,23 @@ Answer in {response_language} ({language}).
 """
 
     try:
-        response = gemini_client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=prompt
-        )
-
-        answer = response.text
+        answer = None
+        last_err = None
+        for model_name in ("gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"):
+            try:
+                response = gemini_client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                )
+                if response and response.text:
+                    answer = response.text
+                    break
+            except Exception as model_err:
+                last_err = model_err
+                app.logger.warning("Gemini model %s unavailable, trying fallback", model_name)
 
         if not answer:
-            raise ValueError("Gemini returned an empty response.")
+            raise last_err or ValueError("Gemini returned an empty response.")
 
         return jsonify({
             "status": "success",
